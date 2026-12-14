@@ -2,7 +2,7 @@
 
 ## Context
 
-Muneeb asked to add Jane Street's [Socratic Tutor](https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md) to MStack. It runs a long teaching session: a diagnostic, a skill map with levels 0-5, one question at a time, strict level rules, spaced review, and a final assessment.
+MStack had no skill for learning a topic on its own, apart from a plan. Jane Street's [Socratic Tutor](https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md) fills that gap. It runs a long teaching session: a diagnostic, a skill map with levels 0-5, one question at a time, strict level rules, spaced review, and a final assessment.
 
 ## Decision
 
