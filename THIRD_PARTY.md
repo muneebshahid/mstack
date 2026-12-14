@@ -22,6 +22,10 @@ The stack's workflow design was reviewed against Jesse Vincent's [Superpowers](h
 
 `grill-me` adapts Matt Pocock’s [Grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md), combining task clarification with adaptive tutoring and a user-directed learning outline. `bro` adapts the version published in [dmmulroy/skills](https://github.com/dmmulroy/skills), whose repository preserves Matt Pocock's MIT notice. The shared license is preserved at [`LICENSES/MATT-POCOCK-SKILLS-MIT.txt`](LICENSES/MATT-POCOCK-SKILLS-MIT.txt).
 
+## Jane Street Agent Skills
+
+`socratic-tutor` is copied unchanged from Jane Street's [Socratic Tutor](https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md). Jane Street's MIT license is preserved at [`LICENSES/JANE-STREET-AGENT-SKILLS-MIT.txt`](LICENSES/JANE-STREET-AGENT-SKILLS-MIT.txt).
+
 ## A Philosophy of Software Design
 
 The deep-module and general-purpose guidance in [Simplicity](skills/apply-principles/references/simplicity.md) paraphrases ideas from John Ousterhout's *A Philosophy of Software Design*.
