@@ -4,5 +4,5 @@ description = "Suggested profile favoring Claude models"
 
 [roles.delegate_default]
 model = "gpt-6-astra"
-effort = "xhigh"
+effort = "medium"
 fast = false

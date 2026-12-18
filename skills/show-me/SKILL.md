@@ -59,33 +59,7 @@ sequenceDiagram
 
   Where the response surface shows Mermaid as code instead of rendering it, such as a Claude Code chat, draw the diagram with an available inline visual tool, such as a widget or SVG renderer. Without one, use a call tree.
 
-- Use `diff` when the point is what changes and the surrounding shape already exists. Match the diff shape to the topic.
-
-For a component change:
-
-```diff
- <SessionPage>
-   useSessionEvents()
-   <SessionToolbar>
-+    <RunSkillButton />
-   <SessionTimeline>
-+    <SkillResultCard />
-```
-
-For a file-layout change:
-
-```diff
- src/
- ├── commands/
-+│   └── show-me.ts       # expands the slash command
- ├── sessions/
--└── transport.ts
-+└── transport/
-+    ├── client.ts
-+    └── stream.ts
-```
-
-For a call-tree or call-stack change:
+- Use `diff` when the point is what changes and the surrounding shape already exists. Give the diff the shape of the topic: a component tree, file layout, call tree, or control flow.
 
 ```diff
  submitForm
@@ -93,20 +67,6 @@ For a call-tree or call-stack change:
      persistPrompt
 +    expandSkillMention
      launchAgent
--  navigateToSession
-+  navigateToSession
-+    subscribeToEvents
-```
-
-For a state or control-flow change:
-
-```diff
- on(save)
--  write content
-+  if content is unchanged
-+    return cached result
-+  write new content
-+  invalidate cache
 ```
 
 - Show the whole block when most of it is new, when omitted context would hide ownership or order, or when the user needs a copyable target shape:
