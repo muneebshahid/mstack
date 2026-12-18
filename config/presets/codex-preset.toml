@@ -3,6 +3,6 @@ name = "codex-preset"
 description = "Suggested profile favoring GPT models"
 
 [roles.delegate_default]
-model = "claude-fable-5-1"
+model = "claude-fable-5-2"
 effort = "xhigh"
 fast = false

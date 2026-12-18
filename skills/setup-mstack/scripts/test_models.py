@@ -85,10 +85,10 @@ class ModelsTest(unittest.TestCase):
     def test_explicit_presets_resolve_without_user_config(self) -> None:
         expected = {
             "codex-preset": {
-                "delegate_default": {"model": "claude-fable-5-1", "effort": "xhigh", "fast": False},
+                "delegate_default": {"model": "claude-fable-5-2", "effort": "xhigh", "fast": False},
             },
             "claude-preset": {
-                "delegate_default": {"model": "gpt-6-astra", "effort": "xhigh", "fast": False},
+                "delegate_default": {"model": "gpt-6-astra", "effort": "medium", "fast": False},
             },
         }
         for preset, assignments in expected.items():
@@ -136,7 +136,7 @@ class ModelsTest(unittest.TestCase):
             payload = json.loads(result.stdout)
             self.assertEqual("codex-preset", payload["preset"])
             self.assertEqual(
-                {"model": "claude-fable-5-1", "effort": "low", "fast": False},
+                {"model": "claude-fable-5-2", "effort": "low", "fast": False},
                 payload["assignment"],
             )
 
