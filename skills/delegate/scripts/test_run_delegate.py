@@ -178,18 +178,18 @@ class RunDelegateTest(unittest.TestCase):
             assert read_summary(output_dir)["browser"] is True
             assert "playwright browser tools" in (output_dir / "prompt.md").read_text()
 
-    def test_claude_rejects_the_browser_tool(self) -> None:
+    def test_claude_browser_adds_the_playwright_server_for_the_run(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
-            completed, _ = run_launcher(
+            completed, output_dir = run_launcher(
                 root,
                 "claude",
-                create_fake_claude(root),
-                output_dir=root / "output",
-                extra_arguments=("--browser",),
+                create_fake_claude(root, allow_writes=True, browser=True),
+                extra_arguments=("--browser", "--allow-writes"),
             )
-            assert completed.returncode == 1
-            assert "only supported for Codex" in completed.stderr
+            assert completed.returncode == 0, completed.stderr
+            assert read_summary(output_dir)["browser"] is True
+            assert "playwright browser tools" in (output_dir / "prompt.md").read_text()
 
     def test_codex_resume_uses_requested_properties_and_appended_rollout(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -535,6 +535,7 @@ def create_fake_claude(
     delay_seconds: int = 0,
     include_session: bool = True,
     allow_writes: bool = False,
+    browser: bool = False,
 ) -> Path:
     body = f"""
         #!{sys.executable}
@@ -550,8 +551,20 @@ def create_fake_claude(
         assert args[args.index("--output-format") + 1] == "stream-json"
         assert args[args.index("--permission-mode") + 1] == "auto"
         assert args[args.index("--plugin-dir") + 1] == {str(Path(__file__).resolve().parents[3])!r}
+        allowed = []
         if {allow_writes!r}:
-            assert args[args.index("--allowedTools") + 1] == {f'Edit(/{(root / "workspace").resolve().as_posix()}/**)'!r}
+            allowed.append({f'Edit(/{(root / "workspace").resolve().as_posix()}/**)'!r})
+        if {browser!r}:
+            allowed.append("mcp__playwright")
+            playwright = json.loads(args[args.index("--mcp-config") + 1])["mcpServers"]["playwright"]
+            assert playwright["command"] == "npx"
+            directory = playwright["args"][playwright["args"].index("--output-dir") + 1]
+            assert os.path.basename(os.path.dirname(directory)).startswith("mstack-delegate-")
+        else:
+            assert "--mcp-config" not in args
+        if allowed:
+            start = args.index("--allowedTools") + 1
+            assert args[start:start + len(allowed)] == allowed
         else:
             assert "--allowedTools" not in args
         assert os.environ.get("CLAUDE_CODE_DISABLE_AUTO_MEMORY") == "1"

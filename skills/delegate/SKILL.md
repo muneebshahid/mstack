@@ -42,7 +42,7 @@ python3 <delegate-directory>/scripts/run_delegate.py \
   --model <model> --effort <effort>
 ```
 
-Add `--fast`, `--browser`, `--allow-writes`, or `--allow-subagents` when assigned; each defaults to false on every invocation. Give a Codex child `--browser` when its task includes checking a page, so it can fix what it sees itself.
+Add `--fast`, `--browser`, `--allow-writes`, or `--allow-subagents` when assigned; each defaults to false on every invocation. Give a child of either provider `--browser` when its task includes checking a page, so it can fix what it sees itself.
 
 The provider references describe what each flag configures.
 

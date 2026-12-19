@@ -12,7 +12,7 @@ With `--allow-subagents`, the launcher uses a per-process permission profile ena
 
 The workspace sandbox blocks the macOS system services a browser needs, so Chromium, WebKit and Firefox crash when a child starts one from the shell, headless included, and Codex has no setting that allows them.
 
-`--browser` gives the child a browser as tools instead. For that run only, the launcher adds the Playwright MCP server, which Codex starts outside the sandbox, approves its tool calls, since nobody is there to approve them, and tells the child to use those tools. The server drives the installed Chrome headless and keeps its snapshots and logs in the launcher's artifact directory. It needs `npx` and Chrome on the machine. The browser can open any local file and any site, which the sandbox's shell cannot, so use it for the project's own pages and leave it off when the child reads untrusted content.
+`--browser` gives the child a browser as tools instead, and does the same for a Claude child. For that run only, the launcher adds the Playwright MCP server, which Codex starts outside the sandbox, approves its tool calls, since nobody is there to approve them, and tells the child to use those tools. The server drives the installed Chrome headless and keeps its snapshots and logs in the launcher's artifact directory. It needs `npx` and Chrome on the machine. The browser can open any local file and any site, which the sandbox's shell cannot, so use it for the project's own pages and leave it off when the child reads untrusted content.
 
 Without `--browser`, do not ask a sandboxed child to check its work in a browser: tell it to check by reading, run the browser check from the parent, and send what fails back with `--resume`.
 

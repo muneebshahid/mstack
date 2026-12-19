@@ -27,7 +27,7 @@ CODEX_WITHOUT_INSTALLED_MSTACK = 'plugins={"mstack@mstack"={enabled=false}}'
 NO_SUBAGENTS = "Work directly. Do not launch other agents, even when a skill offers delegation."
 # Pinned: a newer release is taken on purpose, after it has been out a week.
 PLAYWRIGHT_MCP = "@playwright/mcp@0.0.87"
-BROWSER_TOOLS = "To open a page, use the playwright browser tools. Do not start a browser from the shell: it cannot run in your sandbox."
+BROWSER_TOOLS = "To open a page, use the playwright browser tools. Do not start a browser from the shell: a sandbox crashes it."
 
 
 @dataclass(frozen=True)
@@ -164,8 +164,6 @@ def normalize_arguments(arguments: Arguments) -> Arguments:
     validate_inputs(cwd, prompt_file, output_dir, arguments.timeout_seconds)
     if arguments.provider == "claude" and arguments.fast:
         raise LauncherError("Fast service tier is only supported for Codex")
-    if arguments.provider == "claude" and arguments.browser:
-        raise LauncherError("The browser tool is only supported for Codex")
     return Arguments(
         provider=arguments.provider,
         cwd=cwd,
@@ -353,7 +351,7 @@ def build_command(
     if provider == "claude":
         return build_claude_command(
             binary, model, effort, resume_session_id, PLUGIN_ROOT, resolve_skill_dirs(), cwd,
-            allow_writes,
+            allow_writes, browser_dir,
         )
     return build_codex_command(
         binary, cwd, model, effort, fast, resume_session_id, allow_writes, allow_subagents,
@@ -380,6 +378,7 @@ def build_claude_command(
     skill_dirs: tuple[Path, ...],
     cwd: Path,
     allow_writes: bool,
+    browser_dir: Path | None = None,
 ) -> tuple[str, ...]:
     command: list[str] = [binary, "-p"]
     if resume_session_id is not None:
@@ -400,8 +399,16 @@ def build_claude_command(
         )
     )
     command.extend(str(path) for path in skill_dirs)
+    allowed: list[str] = []
     if allow_writes:
-        command.extend(("--allowedTools", f"Edit(/{cwd.as_posix()}/**)"))
+        allowed.append(f"Edit(/{cwd.as_posix()}/**)")
+    if browser_dir is not None:
+        servers = {"playwright": {"command": "npx", "args": browser_server(browser_dir)}}
+        command.extend(("--mcp-config", json.dumps({"mcpServers": servers})))
+        # A non-interactive run has nobody to approve a tool call.
+        allowed.append("mcp__playwright")
+    if allowed:
+        command.extend(("--allowedTools", *allowed))
     command.extend(("--output-format", "stream-json", "--verbose"))
     return tuple(command)
 
@@ -459,15 +466,33 @@ def build_codex_command(
 
 
 def codex_browser(browser_dir: Path | None) -> tuple[str, ...]:
-    """Give the child a browser as tools, for this run only.
+    """Give a Codex child a browser as tools, for this run only.
 
     Codex starts the Playwright server itself, outside the sandbox that wraps
-    the child's shell commands, where a browser crashes. The server keeps its
-    snapshots and logs in `browser_dir`, not in the checkout.
+    the child's shell commands, where a browser crashes.
     """
     if browser_dir is None:
         return ()
-    arguments = [
+    server = "mcp_servers.playwright"
+    return (
+        "--config",
+        f'{server}.command="npx"',
+        "--config",
+        f"{server}.args={json.dumps(browser_server(browser_dir))}",
+        "--config",
+        f"{server}.startup_timeout_sec=120",
+        # A non-interactive run has nobody to approve a tool call.
+        "--config",
+        f'{server}.default_tools_approval_mode="approve"',
+    )
+
+
+def browser_server(browser_dir: Path) -> list[str]:
+    """The `npx` arguments that start the Playwright server for either provider.
+
+    The server keeps its snapshots and logs in `browser_dir`, not in the checkout.
+    """
+    return [
         "-y",
         PLAYWRIGHT_MCP,
         "--headless",
@@ -477,18 +502,6 @@ def codex_browser(browser_dir: Path | None) -> tuple[str, ...]:
         "--output-dir",
         str(browser_dir),
     ]
-    server = "mcp_servers.playwright"
-    return (
-        "--config",
-        f'{server}.command="npx"',
-        "--config",
-        f"{server}.args={json.dumps(arguments)}",
-        "--config",
-        f"{server}.startup_timeout_sec=120",
-        # A non-interactive run has nobody to approve a tool call.
-        "--config",
-        f'{server}.default_tools_approval_mode="approve"',
-    )
 
 
 def codex_permissions(
