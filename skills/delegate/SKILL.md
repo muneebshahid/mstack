@@ -48,7 +48,7 @@ The provider references describe what each flag configures.
 
 ## Follow up
 
-Monitor completion and check results, model evidence, and actual edits. External runs write `summary.json`; a successful process may still report blocked work.
+Monitor completion and check results, model evidence, and actual edits. Run the checks the child's sandbox could not, such as opening a page in a browser, before accepting the work. External runs write `summary.json`; a successful process may still report blocked work.
 
 Keep the conversation ID and settings in context. Reapply them on every native send or external `--resume <id>` unless the caller changes them. Reuse related conversations; start fresh for independent assessments.
 
