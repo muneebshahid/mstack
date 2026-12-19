@@ -149,7 +149,7 @@ class RunDelegateTest(unittest.TestCase):
                 root,
                 "codex",
                 create_fake_codex(root),
-                model="gpt-5.6-luna",
+                model="gpt-6-luna",
                 effort="low",
                 extra_arguments=("--fast",),
             )
@@ -157,7 +157,7 @@ class RunDelegateTest(unittest.TestCase):
             summary = read_summary(output_dir)
             assert summary["provider"] == "codex"
             assert summary["native_session_id"] == CODEX_THREAD_ID
-            assert summary["served_model"] == "gpt-5.6-luna"
+            assert summary["served_model"] == "gpt-6-luna"
             assert summary["served_effort"] == "low"
             assert summary["fast"] is True
             assert summary["served_service_tier"] is None
@@ -170,7 +170,7 @@ class RunDelegateTest(unittest.TestCase):
                 root,
                 "codex",
                 create_fake_codex(root, browser=True),
-                model="gpt-5.6-luna",
+                model="gpt-6-luna",
                 effort="low",
                 extra_arguments=("--browser",),
             )
@@ -198,7 +198,7 @@ class RunDelegateTest(unittest.TestCase):
                 root,
                 "codex",
                 create_fake_codex(root),
-                model="gpt-5.6-sol",
+                model="gpt-6.2-sol",
                 effort="xhigh",
             )
             assert first.returncode == 0, first.stderr
@@ -207,7 +207,7 @@ class RunDelegateTest(unittest.TestCase):
                 root,
                 "codex",
                 create_fake_codex(root),
-                model="gpt-5.6-luna",
+                model="gpt-6-luna",
                 effort="low",
                 extra_arguments=("--resume", CODEX_THREAD_ID),
             )
@@ -215,13 +215,13 @@ class RunDelegateTest(unittest.TestCase):
             summary = read_summary(second_output)
             assert summary["native_session_id"] == CODEX_THREAD_ID
             assert summary["resumed_from"] == CODEX_THREAD_ID
-            assert summary["requested_model"] == "gpt-5.6-luna"
-            assert summary["served_model"] == "gpt-5.6-luna"
+            assert summary["requested_model"] == "gpt-6-luna"
+            assert summary["served_model"] == "gpt-6-luna"
             assert summary["effort"] == "low"
             assert summary["served_effort"] == "low"
             rollout = (second_output / "codex.rollout.jsonl").read_text()
-            assert "gpt-5.6-sol" in rollout
-            assert "gpt-5.6-luna" in rollout
+            assert "gpt-6.2-sol" in rollout
+            assert "gpt-6-luna" in rollout
 
     def test_codex_resume_rejects_a_fresh_native_session(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -431,7 +431,7 @@ def run_launcher(
     *,
     output_dir: Path | None = None,
     extra_arguments: tuple[str, ...] = (),
-    model: str = "gpt-5.6-luna",
+    model: str = "gpt-6-luna",
     effort: str = "low",
     prompt_prefix_bytes: int = 0,
     inline_task: str | None = None,
@@ -476,7 +476,7 @@ def invoke(
     *,
     output_dir: Path | None = None,
     extra_arguments: tuple[str, ...] = (),
-    model: str = "gpt-5.6-luna",
+    model: str = "gpt-6-luna",
     effort: str = "low",
     environment: dict[str, str] | None = None,
     input_text: str | None = None,
@@ -621,7 +621,7 @@ def create_fake_codex(
             assert args[args.index("resume") + 1] == "--json"
             assert args[args.index("--cd") + 1] == {str((root / "workspace").resolve())!r}
             assert args[args.index("resume") + 3] == {CODEX_THREAD_ID!r}
-        assert args[args.index("--model") + 1] in {{"gpt-5.6-sol", "gpt-5.6-luna"}}
+        assert args[args.index("--model") + 1] in {{"gpt-6.2-sol", "gpt-6-luna"}}
         model = args[args.index("--model") + 1]
         configs = [args[index + 1] for index, value in enumerate(args) if value == "--config"]
         effort = next(value.split("=", 1)[1].strip('\\"') for value in configs if value.startswith("model_reasoning_effort="))
@@ -666,7 +666,7 @@ def create_fake_codex(
         sessions = Path(os.environ["CODEX_HOME"]) / "sessions" / "2026" / "09" / "12"
         sessions.mkdir(parents=True, exist_ok=True)
         rollout = sessions / ("rollout-2026-09-12T00-00-00-" + {CODEX_THREAD_ID!r} + ".jsonl")
-        old_context = {{"type": "turn_context", "payload": {{"model": "gpt-5.6-sol", "effort": "xhigh", "turn_id": "old-turn"}}}}
+        old_context = {{"type": "turn_context", "payload": {{"model": "gpt-6.2-sol", "effort": "xhigh", "turn_id": "old-turn"}}}}
         current_context = {{"type": "turn_context", "payload": {{"model": model, "effort": effort, "turn_id": {CODEX_TURN_ID!r}}}}}
         if resumed:
             with rollout.open("a", encoding="utf-8") as stream:
