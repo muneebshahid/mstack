@@ -25,6 +25,9 @@ type JsonValue = JsonScalar | list[JsonValue] | dict[str, JsonValue]
 PLUGIN_ROOT = Path(__file__).resolve().parents[3]
 CODEX_WITHOUT_INSTALLED_MSTACK = 'plugins={"mstack@mstack"={enabled=false}}'
 NO_SUBAGENTS = "Work directly. Do not launch other agents, even when a skill offers delegation."
+# Pinned: a newer release is taken on purpose, after it has been out a week.
+PLAYWRIGHT_MCP = "@playwright/mcp@0.0.87"
+BROWSER_TOOLS = "To open a page, use the playwright browser tools. Do not start a browser from the shell: a sandbox crashes it."
 
 
 @dataclass(frozen=True)
@@ -35,6 +38,7 @@ class Arguments:
     model: str
     effort: str
     fast: bool
+    browser: bool
     allow_writes: bool
     allow_subagents: bool
     output_dir: Path | None
@@ -103,7 +107,9 @@ def main() -> int:
             raise LauncherError("Task prompt is empty")
         artifacts = prepare_artifacts(normalized)
         artifacts.prompt.write_text(
-            build_prompt(task, normalized.allow_writes, normalized.allow_subagents),
+            build_prompt(
+                task, normalized.allow_writes, normalized.allow_subagents, normalized.browser
+            ),
             encoding="utf-8",
         )
         return run_turn(normalized, artifacts)
@@ -122,6 +128,7 @@ def parse_args() -> Arguments:
     parser.add_argument("--model", required=True)
     parser.add_argument("--effort", choices=SUPPORTED_EFFORTS, required=True)
     parser.add_argument("--fast", action="store_true")
+    parser.add_argument("--browser", action="store_true")
     parser.add_argument("--allow-writes", action="store_true")
     parser.add_argument("--allow-subagents", action="store_true")
     parser.add_argument("--output-dir")
@@ -135,6 +142,7 @@ def parse_args() -> Arguments:
         model=parsed.model,
         effort=parsed.effort,
         fast=parsed.fast,
+        browser=parsed.browser,
         allow_writes=parsed.allow_writes,
         allow_subagents=parsed.allow_subagents,
         output_dir=Path(parsed.output_dir) if parsed.output_dir else None,
@@ -163,6 +171,7 @@ def normalize_arguments(arguments: Arguments) -> Arguments:
         model=arguments.model,
         effort=arguments.effort,
         fast=arguments.fast,
+        browser=arguments.browser,
         allow_writes=arguments.allow_writes,
         allow_subagents=arguments.allow_subagents,
         output_dir=output_dir,
@@ -247,6 +256,7 @@ def run_turn(arguments: Arguments, artifacts: Artifacts) -> int:
             session_id,
             arguments.allow_writes,
             arguments.allow_subagents,
+            artifacts.directory / "browser" if arguments.browser else None,
         )
         process = run_process(
             arguments.provider,
@@ -299,7 +309,9 @@ def run_turn(arguments: Arguments, artifacts: Artifacts) -> int:
     return 0 if succeeded else 1
 
 
-def build_prompt(task_prompt: str, allow_writes: bool, allow_subagents: bool) -> str:
+def build_prompt(
+    task_prompt: str, allow_writes: bool, allow_subagents: bool, browser: bool = False
+) -> str:
     access = (
         "Edit only within the caller's assigned scope."
         if allow_writes
@@ -310,7 +322,8 @@ def build_prompt(task_prompt: str, allow_writes: bool, allow_subagents: bool) ->
         if allow_subagents
         else NO_SUBAGENTS
     )
-    return f"## Assignment boundaries\n\n{access}\n{delegation}\nReport tool failures and unverified results.\n\n## Task\n\n{task_prompt}"
+    pages = f"\n{BROWSER_TOOLS}" if browser else ""
+    return f"## Assignment boundaries\n\n{access}\n{delegation}{pages}\nReport tool failures and unverified results.\n\n## Task\n\n{task_prompt}"
 
 
 def resolve_binary(provider: Provider) -> str:
@@ -333,14 +346,16 @@ def build_command(
     resume_session_id: str | None,
     allow_writes: bool,
     allow_subagents: bool,
+    browser_dir: Path | None = None,
 ) -> tuple[str, ...]:
     if provider == "claude":
         return build_claude_command(
             binary, model, effort, resume_session_id, PLUGIN_ROOT, resolve_skill_dirs(), cwd,
-            allow_writes,
+            allow_writes, browser_dir,
         )
     return build_codex_command(
-        binary, cwd, model, effort, fast, resume_session_id, allow_writes, allow_subagents
+        binary, cwd, model, effort, fast, resume_session_id, allow_writes, allow_subagents,
+        browser_dir,
     )
 
 
@@ -363,6 +378,7 @@ def build_claude_command(
     skill_dirs: tuple[Path, ...],
     cwd: Path,
     allow_writes: bool,
+    browser_dir: Path | None = None,
 ) -> tuple[str, ...]:
     command: list[str] = [binary, "-p"]
     if resume_session_id is not None:
@@ -383,8 +399,16 @@ def build_claude_command(
         )
     )
     command.extend(str(path) for path in skill_dirs)
+    allowed: list[str] = []
     if allow_writes:
-        command.extend(("--allowedTools", f"Edit(/{cwd.as_posix()}/**)"))
+        allowed.append(f"Edit(/{cwd.as_posix()}/**)")
+    if browser_dir is not None:
+        servers = {"playwright": {"command": "npx", "args": browser_server(browser_dir)}}
+        command.extend(("--mcp-config", json.dumps({"mcpServers": servers})))
+        # A non-interactive run has nobody to approve a tool call.
+        allowed.append("mcp__playwright")
+    if allowed:
+        command.extend(("--allowedTools", *allowed))
     command.extend(("--output-format", "stream-json", "--verbose"))
     return tuple(command)
 
@@ -398,6 +422,7 @@ def build_codex_command(
     resume_session_id: str | None,
     allow_writes: bool,
     allow_subagents: bool,
+    browser_dir: Path | None = None,
 ) -> tuple[str, ...]:
     permissions = codex_permissions(cwd, allow_writes, allow_subagents)
     configs = (
@@ -407,6 +432,7 @@ def build_codex_command(
         f"service_tier={json.dumps('fast' if fast else 'default')}",
         "--config",
         CODEX_WITHOUT_INSTALLED_MSTACK,
+        *codex_browser(browser_dir),
     )
     if resume_session_id is None:
         return (
@@ -437,6 +463,45 @@ def build_codex_command(
         resume_session_id,
         "-",
     )
+
+
+def codex_browser(browser_dir: Path | None) -> tuple[str, ...]:
+    """Give a Codex child a browser as tools, for this run only.
+
+    Codex starts the Playwright server itself, outside the sandbox that wraps
+    the child's shell commands, where a browser crashes.
+    """
+    if browser_dir is None:
+        return ()
+    server = "mcp_servers.playwright"
+    return (
+        "--config",
+        f'{server}.command="npx"',
+        "--config",
+        f"{server}.args={json.dumps(browser_server(browser_dir))}",
+        "--config",
+        f"{server}.startup_timeout_sec=120",
+        # A non-interactive run has nobody to approve a tool call.
+        "--config",
+        f'{server}.default_tools_approval_mode="approve"',
+    )
+
+
+def browser_server(browser_dir: Path) -> list[str]:
+    """The `npx` arguments that start the Playwright server for either provider.
+
+    The server keeps its snapshots and logs in `browser_dir`, not in the checkout.
+    """
+    return [
+        "-y",
+        PLAYWRIGHT_MCP,
+        "--headless",
+        "--isolated",
+        # Pages in the checkout are opened as file:// URLs.
+        "--allow-unrestricted-file-access",
+        "--output-dir",
+        str(browser_dir),
+    ]
 
 
 def codex_permissions(
@@ -1210,6 +1275,7 @@ def write_summary(
         "effort": arguments.effort,
         "served_effort": extraction.served_effort,
         "fast": arguments.fast,
+        "browser": arguments.browser,
         "allow_writes": arguments.allow_writes,
         "allow_subagents": arguments.allow_subagents,
         "requested_service_tier": requested_tier
