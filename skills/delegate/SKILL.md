@@ -31,7 +31,7 @@ Prompts alone cannot enforce scope. Snapshot repository state before launch. Rep
 
 Prefer native execution when it supports the assignment, including effort, unless the caller requests an external process. Claude Code's native Agent tool cannot set effort. Report unsupported settings.
 
-For external [Claude](references/claude.md) or [Codex](references/codex.md) runs, pass the task on stdin or with `--prompt-file`.
+From either harness, use [`--provider claude`](references/claude.md) for Claude models and [`--provider codex`](references/codex.md) for GPT models. Pass the task on stdin or with `--prompt-file`.
 
 ```bash
 python3 <delegate-directory>/scripts/run_delegate.py \
