@@ -1,85 +1,88 @@
 ---
 name: show-me
-description: "Help the user understand the current topic visually with concise diagrams, code-shape sketches, and focused HTML files. Use when the user asks to be shown something or to see it visually."
+description: "Explain a topic visually when the user asks to see how it works, fits together or changes."
 ---
 
 # Show Me
 
-Help the user understand the current topic visually. Skip the preamble and keep prose brief. Use the smallest visual that clarifies the point.
+Lead with the smallest visual that clarifies the point. Include only relevant calls, states and boundaries. Keep explanations brief and beside the visual.
 
-- Show logic or an algorithm as pseudocode:
+## Choose a visual
 
-```text
-on(save)
-  if content is unchanged
-    return cached result
-  write new content
-  return fresh result
-```
-
-- Show runtime control flow as a call tree:
+For logic, try pseudocode.
 
 ```text
-submitForm
-  createSession
-    persistPrompt
-    launchAgent
-  navigateToSession
+on save
+  if unchanged, return
+  write document
+  show confirmation
 ```
 
-- Show UI structure as a component tree, including state and module boundaries that matter:
+For runtime order, a call tree can show where control goes.
+
+```text
+saveDocument
+  validate
+  writeDocument
+  showConfirmation
+```
+
+For UI structure, show the components, state and module boundaries that matter.
 
 ```tsx
-<SessionPage> (apps/example/src/routes/session.tsx)
-  useSessionEvents()
-  <SessionToolbar>
-    <RunSkillButton> (packages/ui)
+<Editor> (src/editor.tsx)
+  useDraft()
+  <Toolbar>
+    <SaveButton> (packages/ui)
 ```
 
-- Show file responsibility or a broad refactor as a shallow file tree:
+For file responsibilities, use a shallow tree.
 
 ```text
 src/
-├── commands/       # parses user actions
-├── sessions/       # owns session state
-└── transport/      # sends API requests
+├── editor/      # owns the draft
+├── documents/   # validates documents
+└── storage/     # reads and writes files
 ```
 
-- Show component interaction, control flow, or data flow with Mermaid:
+For interactions or data flow, try Mermaid. If it won't render, use an available inline visual tool or a text diagram.
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant UI
-    participant Daemon
-    User->>UI: choose command
-    UI->>Daemon: send expanded prompt
-    Daemon-->>UI: stream result
+    participant Editor
+    participant Store
+    User->>Editor: Save
+    Editor->>Store: Write document
+    Store-->>Editor: Saved
+    Editor-->>User: Show confirmation
 ```
 
-  Where the response surface shows Mermaid as code instead of rendering it, such as a Claude Code chat, draw the diagram with an available inline visual tool, such as a widget or SVG renderer. Without one, use a call tree.
+## Show a change
 
-- Use `diff` when the point is what changes and the surrounding shape already exists. Give the diff the shape of the topic: a component tree, file layout, call tree, or control flow.
+Use a diff when the surrounding structure is familiar. It can show changes to a call tree, layout, component tree or code.
 
 ```diff
- submitForm
-   createSession
-     persistPrompt
-+    expandSkillMention
-     launchAgent
+ saveDocument
+   validate
++  createBackup
+   writeDocument
+   showConfirmation
 ```
 
-- Show the whole block when most of it is new, when omitted context would hide ownership or order, or when the user needs a copyable target shape:
+Show the full block when most of it is new, order or ownership would be unclear, or the user needs a copyable result.
 
 ```ts
-function expandSkill(command: string): string {
-  const skillName = command.slice(1)
-  return `use the ${skillName} skill`
+async function saveDocument(draft: Draft) {
+  validate(draft)
+  await createBackup(draft.id)
+  await writeDocument(draft)
+  showConfirmation()
 }
 ```
 
-- For a visual UI, layout, state comparison, or concept too dense for Mermaid, write one focused HTML file — a diagram, an infographic, or a short slide deck, whichever fits the point. Match the product's colors, type, spacing, and components; use real labels and data; support desktop and mobile. Save it as `show-me-{description}.html` and open it for the user with the available preview tool or system file opener.
+## Richer visuals
 
-## Guidance
+For a layout, state comparison or dense concept, a focused HTML diagram or short slide deck may help. Use the product's styling and real labels where available. Check desktop and mobile layouts.
 
-Place visuals beside the text they support. Include only the calls, files, props, states, and boundaries relevant to the question or decision.
+In read-only work, stay inline. For a standalone preview, save `show-me-{description}.html` in a temporary directory outside the checkout unless the user requests a project file. Open it with an available preview tool or share its path.
