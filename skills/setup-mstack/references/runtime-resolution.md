@@ -2,7 +2,7 @@
 
 Use the calling skill's installation. [Delegate](../../delegate/SKILL.md) resolves the requested role to `model`, `effort` and `fast`. Pass the current harness explicitly because children inherit their parent's environment.
 
-The profile selects a `preset` and can override fields under `[roles.<role>]`. The legacy `models.toml` sits beside the `profiles/` directory. The resolver uses the first applicable path in this order.
+The profile selects a `preset` and can override fields under `[roles.<role>]`. MStack no longer reads the shared `models.toml` beside `profiles/`. The first applicable profile path wins.
 
 1. `MSTACK_CONFIG` if set. Pass an absolute path to external children when sharing a specific file.
 2. `$XDG_CONFIG_HOME/mstack/profiles/<harness>.toml` if `XDG_CONFIG_HOME` is set.

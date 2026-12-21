@@ -20,7 +20,7 @@ Check relevant CLI access with `codex login status` or `claude auth status`. Log
 
 ## Configure
 
-When setup or a change is requested, offer both presets and suggest the one named for the harness. If the legacy shared `models.toml` exists, offer to carry over its settings. Remove it only after the harnesses using it have migrated and the user confirms.
+When the user requests setup, offer both presets. Suggest `codex-preset` for Codex or `claude-preset` for Claude Code. If a legacy shared `models.toml` exists, offer to carry over its settings. Remove it only after the harnesses using it have migrated and the user confirms.
 
 Preview the full replacement. Include each override the user wants to keep with `--set ROLE.FIELD=VALUE`.
 
