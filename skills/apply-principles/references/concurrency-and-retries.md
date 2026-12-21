@@ -2,20 +2,20 @@
 
 ## What can race?
 
-Separate independent writes where practical. If a write depends on a read, what keeps that decision valid through commit? For example, two writers can both see that a resource is absent. A unique constraint or exclusive file creation can decide which succeeds.
+Separate independent writes where practical. If a write depends on a read, what keeps the decision valid through commit? Two writers can both see that a resource is absent. A unique constraint or exclusive file creation lets one win.
 
-For shared state, consider a conditional update, a single writer or a lock held through the write. Check whether a conditional write applied. If a previous attempt can resume after losing ownership, include the current owner or version in the write condition.
+For shared state, consider a single writer, a conditional update or a lock held through commit. If ownership can expire, guard the commit with the current attempt or version. Check that conditional writes applied before committing dependent changes.
 
 ## What survives a crash?
 
-Even with one writer, trace what happens if execution stops after a commit or external effect. Which changes must become visible together? Check that those writes, including any completion record, use the same transaction where available.
+Even with one writer, trace what remains after each commit or external effect. Which writes must agree? Commit them together, including any completion record. Check that helpers use the same transaction.
 
-Who finds unfinished work? Saving a report and then queuing delivery leaves a gap. Queuing in the same transaction or scanning for undelivered reports can close it.
+Who finds unfinished work? Saving a report and queuing delivery separately can lose the delivery. Reversing the calls can publish a report that never commits. Record pending delivery in the same transaction as the report, or let a worker discover undelivered reports.
 
 ## What can repeat?
 
-Aim for retries of the same request to converge on the intended result. Setting a status twice may be harmless while incrementing a counter twice changes the result.
+Aim for retries of the same request to converge on the intended result. Repeating a status update may be harmless while repeating an increment counts twice.
 
-An external action can succeed even if the caller loses the reply or rolls back. A stable idempotency key honored by the recipient or reconciliation with its state can prevent duplicates. Surface uncertainty before repeating an irreversible action.
+An external action can outlive a timeout or rollback. Prefer a stable idempotency key enforced by the recipient. Otherwise reconcile before retrying. An empty lookup can miss a request still in flight. Surface unresolved outcomes before repeating an irreversible action.
 
-Where loss or duplication matters, try resuming from the state left by an interruption. Check both the final effect and any pending work.
+Where loss or duplication matters, resume from the interrupted state and check the final effect and any pending work.
