@@ -31,7 +31,7 @@
     "privacyPolicyURL": "https://github.com/muneebshahid/mstack/blob/main/PRIVACY.md",
     "termsOfServiceURL": "https://github.com/muneebshahid/mstack/blob/main/TERMS.md",
     "defaultPrompt": [
-      "Use $setup-mstack to configure model assignments for my available harnesses.",
+      "Use $setup-mstack to configure delegation in Codex.",
       "Use $grill-me to clarify this plan before we build it.",
       "Use $show-me to show how this works visually."
     ],

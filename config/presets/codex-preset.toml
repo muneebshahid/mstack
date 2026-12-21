@@ -1,6 +1,6 @@
 schema_version = 1
 name = "codex-preset"
-description = "Suggested profile favoring GPT models"
+description = "Suggested for Codex with a Claude delegate"
 
 [roles.delegate_default]
 model = "claude-fable-5-2"

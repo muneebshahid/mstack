@@ -11,7 +11,7 @@ codex plugin marketplace add muneebshahid/mstack
 codex plugin add mstack@mstack
 ```
 
-Start a new task, then run `$setup-mstack`.
+To configure delegation, run `$setup-mstack` in a new task.
 
 ### Claude Code
 
@@ -20,13 +20,17 @@ Start a new task, then run `$setup-mstack`.
 /plugin install mstack@mstack
 ```
 
-Start a new session, then run `/mstack:setup-mstack`.
+To configure delegation, run `/mstack:setup-mstack` in a new session.
 
-Setup offers `codex-preset` and `claude-preset` with optional role overrides, saved per harness under `~/.config/mstack/profiles/`; run it in each harness you use. Defaults live in [`config/presets/`](config/presets/).
+Each harness saves its own choice of [preset](config/presets/) and optional overrides under `~/.config/mstack/profiles/`. Either harness can use either preset.
 
-The scripts require Python 3.12+. External delegation requires the model's CLI installed and logged in. GitHub workflows require `gh`.
+The scripts require Python 3.12+. External delegation requires the model's CLI installed and logged in.
 
 ## Skills
+
+To use the engineering guidance across a project, add a line like this to `AGENTS.md` or `CLAUDE.md`.
+
+> Use MStack’s `apply-principles` skill for design, implementation and review.
 
 | Skill | What it does |
 | --- | --- |
