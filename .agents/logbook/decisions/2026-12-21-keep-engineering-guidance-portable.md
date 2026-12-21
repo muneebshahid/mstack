@@ -18,4 +18,4 @@ A mandatory report for every write adds work even on an atomic replacement with 
 
 ## Verification and gaps
 
-Repository checks, skill validation and temporary installations in both harnesses passed. Four sample tasks exposed two ambiguous instructions. That sample cannot establish an overall performance change.
+Repository checks, skill validation and temporary installations in both harnesses passed. Four sample tasks exposed ambiguous wording, including a diagram that suggested API choices before the user had offered a design. That sample cannot establish an overall performance change.

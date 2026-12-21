@@ -8,9 +8,11 @@ For shared state, consider a single writer, a conditional update or a lock held 
 
 ## What survives a crash?
 
-Even with one writer, trace what remains after each commit or external effect. Which writes must agree? Commit them together, including any completion record. Check that helpers use the same transaction.
+Even with one writer, imagine stopping after each commit or external effect. What can others see or act on at that point? Who finds unfinished work?
 
-Who finds unfinished work? Saving a report and queuing delivery separately can lose the delivery. Reversing the calls can publish a report that never commits. Record pending delivery in the same transaction as the report, or let a worker discover undelivered reports.
+Commit changes that must agree in one transaction, including any completion record. Check that helpers use that transaction.
+
+Saving a report before queuing delivery can strand it. Queuing first can trigger delivery before the report is ready. Record pending delivery alongside the report in the same transaction, or let a worker discover undelivered reports.
 
 ## What can repeat?
 
