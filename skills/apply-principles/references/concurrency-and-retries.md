@@ -15,8 +15,18 @@ A value read in one statement must not decide a later write unless something sto
 
 Compute counters and sequence numbers in the write itself, with a unique key behind them. Keep a transaction that holds a lock short and never wait on the network inside it. Say in a comment which of the three makes the code safe.
 
+## Check what survives a crash
+
+Trace the operation even with a single writer. Stop after each commit or external effect, including when it succeeded but the caller never heard back. What is durable, who finds unfinished work, and what happens if the same request runs again?
+
+Use one transaction for writes that must agree, including any record of completion. In SQL, check that every step uses the same transaction and connection. When ownership can expire, guard the write with the current attempt or version through commit. Check that conditional writes applied before reporting success.
+
+If work must continue across transactions, say how the next step is durably recorded and who picks it up. A worker that saves a report and then queues delivery can strand the report between those calls even if sending twice is safe. Enqueue in the same transaction when possible, or commit a pending delivery that another worker scans.
+
 ## Make retries safe
 
-Choose what should happen when an operation repeats, including after partial failure. Setting a completed status again can be idempotent; incrementing a counter again changes the result. Prefer convergence to the intended state when practical.
+Check idempotency for the whole operation. Setting a status twice can be harmless while incrementing a counter twice changes the result. Identify the logical request across attempts and say which effects may repeat.
 
-A transaction or compensation step alone does not make external effects safe to repeat. Use deduplication supported by the external system, such as idempotency keys, or reconcile against its observed state. Choose repeat and recovery behavior consistent with required semantics, including uncertain outcomes after partial failure or restart. Check repetition at meaningful crash points. Safe concurrent access and safe repetition require separate reasoning when both risks exist.
+An external effect can survive a local rollback. Use a stable idempotency key the provider enforces or reconcile with the provider before retrying an uncertain outcome. If neither is possible, surface the uncertainty for resolution before repeating an irreversible effect.
+
+Test the interruption that could lose or duplicate work. Retry and verify both the final effect and any pending work. Where attempts can overlap, also let the old attempt resume after its replacement takes over.
