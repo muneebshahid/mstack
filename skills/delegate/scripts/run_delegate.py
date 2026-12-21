@@ -27,7 +27,10 @@ CODEX_WITHOUT_INSTALLED_MSTACK = 'plugins={"mstack@mstack"={enabled=false}}'
 NO_SUBAGENTS = "Work directly. Do not launch other agents, even when a skill offers delegation."
 # Pinned: a newer release is taken on purpose, after it has been out a week.
 PLAYWRIGHT_MCP = "@playwright/mcp@0.0.87"
-BROWSER_TOOLS = "To open a page, use the playwright browser tools. Do not start a browser from the shell: a sandbox crashes it."
+BROWSER_TOOLS = (
+    "Use the playwright browser tools only for trusted project pages in scope. "
+    "Do not start a browser from the shell."
+)
 
 
 @dataclass(frozen=True)
