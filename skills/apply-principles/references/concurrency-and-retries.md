@@ -1,22 +1,23 @@
 # Concurrency and Retries
 
-## Separate independent writes
+## What can race?
 
-First determine whether concurrent actors publish independent results or must change the same state. Independent agents can write separate result files that the parent collects. Separate their write targets instead of locking an unnecessary shared file.
+Separate independent writes where practical. If a write depends on a read, what keeps the decision valid through commit? Two writers can both see that a resource is absent. A unique constraint or exclusive file creation lets one win.
 
-When state must be shared, enforce coordination through exclusive ownership, a single writer, locks, or atomic updates suited to its invariant. Instructions to take turns do not prevent races. Check what happens when another actor writes at the same time.
+For shared state, consider a single writer, a conditional update or a lock held through commit. If ownership can expire, guard the commit with the current attempt or version. Check that conditional writes applied before committing dependent changes.
 
-## Don't act on an unguarded read
+## What survives a crash?
 
-A value read in one statement must not decide a later write unless something stops it changing in between. Assume a second actor every time: a retried job next to the attempt it replaced, a second process, or a command started twice. Use, in this order:
-1. One statement that carries its own condition, such as an update whose `where` names the state you expect, an insert with `on conflict`, or a compare-and-set on a version. Read what it returned to learn whether it applied.
-2. A constraint that makes the bad state impossible. Every "insert if it isn't there" has a unique key behind it.
-3. A lock taken in the same transaction and held until the write commits. A plain read or `exists` is not a lock.
+Even with one writer, imagine stopping after each commit or external effect. What can others see or act on at that point? Who finds unfinished work?
 
-Compute counters and sequence numbers in the write itself, with a unique key behind them. Keep a transaction that holds a lock short and never wait on the network inside it. Say in a comment which of the three makes the code safe.
+Commit changes that must agree in one transaction, including any completion record. Check that helpers use that transaction.
 
-## Make retries safe
+Saving a report before queuing delivery can strand it. Queuing first can trigger delivery before the report is ready. Record pending delivery alongside the report in the same transaction, or let a worker discover undelivered reports.
 
-Choose what should happen when an operation repeats, including after partial failure. Setting a completed status again can be idempotent; incrementing a counter again changes the result. Prefer convergence to the intended state when practical.
+## What can repeat?
 
-A transaction or compensation step alone does not make external effects safe to repeat. Use deduplication supported by the external system, such as idempotency keys, or reconcile against its observed state. Choose repeat and recovery behavior consistent with required semantics, including uncertain outcomes after partial failure or restart. Check repetition at meaningful crash points. Safe concurrent access and safe repetition require separate reasoning when both risks exist.
+Aim for retries of the same request to converge on the intended result. Repeating a status update may be harmless while repeating an increment counts twice.
+
+An external action can outlive a timeout or rollback. Prefer a stable idempotency key enforced by the recipient. Otherwise reconcile before retrying. An empty lookup can miss a request still in flight. Surface unresolved outcomes before repeating an irreversible action.
+
+Where loss or duplication matters, resume from the interrupted state and check the final effect and any pending work.

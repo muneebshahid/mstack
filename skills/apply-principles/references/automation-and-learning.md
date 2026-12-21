@@ -1,11 +1,5 @@
 # Automation and Learning
 
-## Build the lever
+Consider a small tool when repetition, scale, error risk or auditability justifies it. Make it safe to rerun.
 
-Build a small rerunnable tool when repetition, scale, error risk, or auditability repays its cost. Make the tool deterministic and safe to rerun, then use it to perform or verify the work.
-
-## Encode lessons in structure
-
-When a failure or correction recurs, choose the lightest mechanism that prevents recurrence: a type, check, or shared implementation may suffice. Apply it or define a concrete follow-up, remove instructions it supersedes, and verify that it addresses the failure.
-
-When enforcement still requires judgment, retain a concise instruction and failure example. Do not invent an enforcement framework. Fix isolated mistakes locally; use [Logbook](../../logbook/SKILL.md) to preserve decisions, incidents, and investigation findings without turning each correction into machinery.
+Fix isolated mistakes locally. For a recurring failure, look for the simplest prevention, such as a type, check or shared implementation. Verify it against the original failure and remove guidance it replaces. Where judgment still matters, a brief example may suffice. In projects using [Logbook](../../logbook/SKILL.md), record decisions future agents will need.

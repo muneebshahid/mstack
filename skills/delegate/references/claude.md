@@ -1,11 +1,9 @@
 # Claude
 
-Use `--provider claude`. The executable is `CLAUDE_CODE_BIN` or `claude`; pass the assigned model and effort.
+Use `--provider claude`. The executable is `CLAUDE_CODE_BIN` or `claude`. The launcher verifies the served model and records the requested effort. Fast is unsupported.
 
-Claude uses its configured tools and `auto` permissions. Read-only and edit scope are prompt instructions, not a sandbox. Resolve permission prompts within the user's authorization; do not enable blanket permission bypass.
+Claude uses its configured tools and `auto` permissions. Read-only scope relies on the prompt. Resolve permission requests within the user's authorization, without blanket bypasses.
 
-`--allow-writes` adds an `Edit` allow rule scoped to the checkout, covering file creation and edits on fresh and resumed turns. Narrower file assignments remain in the prompt. It does not preapprove edits to added skill directories or arbitrary shell commands; existing deny and ask rules still apply. Report denied writes as blocked work even if the process exits successfully.
+`--allow-writes` preapproves edits and file creation in the checkout on fresh and resumed turns. Narrower limits stay in the prompt. The rule excludes added skill directories outside the checkout and shell commands. Existing deny and ask rules still apply. Report denied edits as blocked.
 
-The launcher loads the packaged MStack plugin with `--plugin-dir`, overriding any installed copy, and grants read access to personal Codex skills. Auto-memory is disabled. It verifies the served model; effort is recorded as requested. Fast is unsupported.
-
-`--browser` adds the Playwright MCP server to that run with `--mcp-config` and allows its tools, since nobody is there to approve them. The child is told to use those tools and not a browser started from the shell, which crashes when the parent is a sandboxed Codex. The server, its files and what it widens are the same as for a Codex child, described in the [Codex reference](codex.md).
+`--plugin-dir` loads the parent's MStack copy. The launcher grants read access to personal Codex skills and disables auto-memory. With `--browser` it adds Playwright for this run through `--mcp-config`.

@@ -1,5 +1,7 @@
 # Logbook: Tests must earn their place
 
+Partly superseded by [Keep engineering guidance portable across projects](2026-12-21-keep-engineering-guidance-portable.md). Flag coverage conflicts for the project to resolve. Tests at different layers can catch different failures.
+
 ## Context
 
 Since the testing reference went with [Implement](2026-11-01-implement-in-the-running-agent.md), no MStack text has said which tests to write, a gap [Remove Verification](2026-11-01-remove-verification.md) noted. In a repository built by agents under these principles, a review of 259 tests found 58 that could fail only if the database, a library, or the language stopped honoring a declaration, or that repeated a check made at another layer. Seven of them existed only because a per-file coverage rule failed without them. Simplicity already asked for a reachable failure before adding complexity, but its wording covered code, and agents did not apply it to tests.

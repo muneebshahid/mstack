@@ -1,6 +1,6 @@
 schema_version = 1
 name = "claude-preset"
-description = "Suggested profile favoring Claude models"
+description = "Suggested for Claude Code with a GPT delegate"
 
 [roles.delegate_default]
 model = "gpt-6.3-astra"
