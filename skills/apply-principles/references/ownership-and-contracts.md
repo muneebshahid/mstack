@@ -1,17 +1,17 @@
 # Ownership and Contracts
 
-## Clear ownership
+## Who owns the rule?
 
-Give each invariant and its mutations, effects, lifecycle, and failure policy an obvious owner. Keep responsibilities together when they share invariants and change for the same reason; separate them when their policies or lifecycles differ. Combine code when that simplifies the interface or removes duplication, and separate general-purpose code from special-purpose code. Put behavior beside the concept that owns it instead of forwarding through managers or hiding it in generic utilities.
+Keep an invariant close to the code that changes the state and handles failure. Shared rules and reasons to change favor keeping code together. Different lifecycles or policies suggest a boundary.
 
-## Boundary discipline
+## What can callers rely on?
 
-Validate external and untrusted input where it enters, including persisted, cached, and deserialized data. Parse into domain values once, then rely on the guarantees their construction establishes.
+Validate untrusted data where it enters, including stored data whose origin or format is uncertain. Parse it into domain values once. A default that hides a failed check can bypass the contract.
 
-Make inputs, outputs, effects, failures, and compatibility explicit where ambiguity creates risk. Keep storage and transport representations private; translate mechanism-specific errors into the application's contract. Do not turn invalid input or failed checks into successful defaults that bypass required validation. Avoid repeating established checks inside business logic.
+Where several paths write the same data, store constraints can protect shared rules such as uniqueness and ranges. Parsing can enforce richer content rules.
 
-Let the store enforce what it can state declaratively about a record's own fields (presence, keys, value lists, ranges, non-blank text), and keep content rules at the boundary that parses the value, which may be stricter than the store but never looser.
+Make effects, failures and compatibility explicit where callers depend on them. Translate implementation errors into terms callers can act on.
 
-## Dependency direction
+## Which way do dependencies point?
 
-Keep stable policy independent of volatile frameworks and infrastructure. Runtime calls may flow outward to mechanisms while source dependencies point inward toward policy. At a real architectural seam, define a narrow contract and connect its implementation through an adapter or composition root. Do not hide a dependency cycle behind dynamic lookup or add interfaces solely to satisfy a pattern.
+Keep stable policy independent of changing infrastructure. A narrow interface can let policy call an adapter without depending on its implementation. Adding indirection to disguise a cycle leaves the cycle intact.
