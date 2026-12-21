@@ -1,6 +1,8 @@
 # Delivery and Migration
 
-Group changes into steps that can be verified together. Check risky transitions along the way and run the project's required checks on the finished result.
+Choose a check that would expose a wrong result. For a refactor, compare old and new behavior on the same inputs. For a workflow, try the real entry point and inspect the resulting state.
+
+Group changes into verifiable steps. Check risky transitions along the way and run the project's required checks on the finished result.
 
 During a migration, account for callers and versions that can coexist. Once consumers have moved and rollout constraints allow it, remove temporary adapters and obsolete APIs.
 

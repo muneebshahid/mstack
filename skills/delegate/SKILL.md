@@ -17,7 +17,7 @@ If [resolution](../setup-mstack/references/runtime-resolution.md) fails, pause t
 
 ## Scope the assignment
 
-Give the child the goal, relevant evidence, working directory, edit scope and expected output. For an independent assessment, start fresh and give the source material without your conclusions. Pass active assignments and overrides. Use absolute paths to this installation's skills because a child's installed copy may differ.
+Give the child the outcome, relevant evidence, working directory, scope of decisions and edits, and a way to verify the result. For an independent assessment, start fresh and give the source material without your conclusions. Pass active assignments and overrides. Use absolute paths to this installation's skills because a child's installed copy may differ.
 
 The caller grants writes and further delegation separately. Both start disabled for each child. The external launcher adds the boundaries to the prompt. Include them yourself for native agents.
 
@@ -45,7 +45,7 @@ For either provider, reserve `--browser` for trusted project pages. It preapprov
 
 ## Follow up
 
-Wait for completion and check the result, model evidence and actual edits. External runs write `summary.json`. Even a successful exit can hide blocked work. Run missing checks when possible and report remaining gaps.
+Wait for completion and check the result, model evidence and actual edits. External runs write `summary.json`. Even a successful exit can hide blocked work. Check findings against the evidence, especially when reviewers disagree. Run missing checks when possible and report remaining gaps.
 
 For related work, reuse the conversation ID and reapply the assignment on each native follow-up or `--resume <id>` unless the caller changes it. External flags default to off on each invocation. Stop an active process before redirecting it and inspect partial edits before replacing a writer.
 
