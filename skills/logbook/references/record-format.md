@@ -1,6 +1,6 @@
 # Logbook entry templates
 
-Every entry starts with `# Logbook: <title>`. Use the sections for its class in order. Omit Gaps when nothing is left unverified.
+Use the sections for the chosen class in order. Omit the incident's Gaps section when everything is verified.
 
 ## Decision
 
@@ -13,11 +13,11 @@ The problem or finding that required a choice, with the evidence that matters.
 
 ## Decision
 
-What was chosen and why. Mark preferences as "owner's call".
+What was chosen and why.
 
 ## Rejected
 
-Each option considered or tried, and why it lost. State when none were considered.
+Options actually considered and why they lost. Say when none were considered.
 
 ## Verification and gaps
 
@@ -31,7 +31,7 @@ Checks performed and what remains unverified.
 
 ## What happened
 
-The symptom, and how it was found: issue, CI run, review, test, or report.
+The symptom and how it was found.
 
 ## Cause
 
@@ -39,7 +39,7 @@ Why it happened.
 
 ## Fix
 
-What changed. Link commits other than this entry's own.
+How the change addresses the cause.
 
 ## Prevention
 
