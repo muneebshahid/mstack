@@ -10,7 +10,16 @@ Even with one caller, check which of its assumptions belong in the interface. Ge
 
 Where the language allows, putting the main flow before its helpers lets readers choose how far to dig.
 
-For a complex entry point, start with its purpose and explain the main steps in order before exceptions. Use concrete conditions and plain language. A short helper may need no comment, while a subtle race or access rule deserves an explanation wherever it lives. When a review reveals confusion, rewrite the explanation as a whole.
+Write a comment for a reader who opens the file cold, the way you would explain the code to someone who asked about it.
+
+- An entry point's comment tells the whole story. Open with a plain sentence on what the function does, then give each step or case its own bullet in order, and say why the function exists when that isn't obvious. Edge cases, races and retries follow the plain job, however much effort they took.
+- The lower the function, the shorter its comment. A helper whose name and signature say what it does needs one line or none. A subtle race, an access rule or a surprising choice deserves an explanation wherever it lives.
+- Inside a function, a comment says why a line is as it is. The code already shows what it does.
+- Use full sentences and plain words. Dense clauses and chains of colons read as notes for a reviewer.
+- Name a condition by what it means, such as "no step for 10 minutes", not only by its constant. Give an abstract phrase a short example.
+- A term coined while writing the code, such as "attempt" or "fence", needs a few plain words the first time it appears.
+- Describe the code as it is. What it used to do and the options it didn't take belong in the project's decision record.
+- When a review shows a comment was unclear, rewrite it so it still reads in this order. A sentence added to answer the question leaves the confusion in place.
 
 ## Keep complexity proportional to the risk
 
